@@ -210,6 +210,7 @@ impl ModelBuildingBackend {
                                                 .add_defined_functions(
                                                     candidate.assignments.clone(),
                                                 );
+                                        println!("Remodeled problem: {}", rem_problem);
                                             match cvc5.build(rem_problem) {
                                                 Ok(rem_report) => {
                                                     let (rem_message, rem_status, _) =
@@ -237,9 +238,13 @@ impl ModelBuildingBackend {
                                     }
                                 }
 
-                                Status::Failure(Failure::Unsatisfiable) => todo!(),
+                                Status::Failure(Failure::Unsatisfiable) => {
+                                    message.push_str("countermodel problem was unsatisfiable");
+                                },
 
-                                Status::Failure(Failure::Timeout) => todo!(),
+                                Status::Failure(Failure::Timeout) => {
+                                    message.push_str("countermodel finding timed out");
+                                },
                             }
                         }
 

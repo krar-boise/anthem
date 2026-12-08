@@ -87,7 +87,7 @@ impl Assignment {
             Some(caps) => {
                 let arg_string = caps["args"].to_string();
                 let arguments: Vec<String> =
-                    arg_string.split(") ").map(|s| s.to_string()).collect();
+                    arg_string.split_inclusive(") ").map(|s| s.to_string()).collect();
 
                 Assignment {
                     symbol: caps["symbol"].to_string(),
