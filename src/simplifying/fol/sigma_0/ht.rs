@@ -20,7 +20,7 @@ pub const HT: &[fn(Formula) -> Formula] = &[];
 //     }
 // }
 
-pub fn bernays_schonfinkel_ramsey(formula: Formula) -> Formula {
+pub(crate) fn bernays_schonfinkel_ramsey(formula: Formula) -> Formula {
     todo!()
 }
 
@@ -28,23 +28,24 @@ pub fn bernays_schonfinkel_ramsey(formula: Formula) -> Formula {
 mod tests {
     use {
         super::bernays_schonfinkel_ramsey,
-        crate::{convenience::apply::Apply as _, syntax_tree::fol::sigma_0::Formula},
+        crate::{
+            convenience::apply::Apply as _,
+            syntax_tree::{asp::mini_gringo as asp, fol::sigma_0::Formula},
+            translating::{
+                classical_reduction::gamma::Gamma, formula_representation::natural::natural_rule,
+            },
+        },
     };
 
     #[test]
     fn test_bernays_schonfinkel_ramsey() {
-        for (src, target) in [
-            (
-                "exists X$g (X$g = 1 and p(X$g))",
-                "exists X$g (1 = 1 and p(1))",
-            )
-        ] {
-            assert_eq!(
-                src.parse::<Formula>()
-                    .unwrap()
-                    .apply(&mut bernays_schonfinkel_ramsey),
-                target.parse().unwrap()
-            )
+        for (src, target) in [(
+            "q(X+1) :- p(X).",
+            "forall X$i ((hp(X$i) -> hq(X$i + 1)) and (tp(X$i) -> tq(X$i + 1))).",
+        )] {
+            let rule: asp::Rule = src.parse().unwrap();
+            let src_formula = bernays_schonfinkel_ramsey(natural_rule(&rule).unwrap().gamma());
+            assert_eq!(src_formula, target.parse().unwrap())
         }
     }
 }
