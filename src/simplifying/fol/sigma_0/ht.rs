@@ -30,7 +30,10 @@ mod tests {
         super::bernays_schonfinkel_ramsey,
         crate::{
             convenience::apply::Apply as _,
-            syntax_tree::{asp::mini_gringo as asp, fol::sigma_0::Formula},
+            syntax_tree::{
+                asp::mini_gringo as asp,
+                fol::sigma_0::{self as fol, Formula},
+            },
             translating::{
                 classical_reduction::gamma::Gamma, formula_representation::natural::natural_rule,
             },
@@ -38,13 +41,22 @@ mod tests {
     };
 
     #[test]
-    fn test_bernays_schonfinkel_ramsey() {
+    fn test_bernays_schonfinkel_ramsey_rule() {
         for (src, target) in [(
             "q(X+1) :- p(X).",
             "forall X$i ((hp(X$i) -> hq(X$i + 1)) and (tp(X$i) -> tq(X$i + 1))).",
         )] {
             let rule: asp::Rule = src.parse().unwrap();
             let src_formula = bernays_schonfinkel_ramsey(natural_rule(&rule).unwrap().gamma());
+            assert_eq!(src_formula, target.parse().unwrap())
+        }
+    }
+
+    #[test]
+    fn test_bernays_schonfinkel_ramsey_formula() {
+        for (src, target) in [("p.", "hp.")] {
+            let f: fol::Formula = src.parse().unwrap();
+            let src_formula = bernays_schonfinkel_ramsey(f.gamma());
             assert_eq!(src_formula, target.parse().unwrap())
         }
     }
